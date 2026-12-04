@@ -42,9 +42,9 @@ kbd{display:inline-block;font-family:inherit;font-weight:800;font-size:.95em;lin
 .escape-result-art img{width:100%;height:auto;max-height:420px;display:block;object-fit:cover}
 .escape-result-copy{position:absolute;inset:auto 0 0;padding:1.2rem;background:linear-gradient(transparent,rgba(18,19,37,.96));color:white;text-shadow:2px 2px #151524}
 .escape-result-copy h3{font-size:clamp(1.7rem,4vw,3rem);margin:.3rem 0;text-decoration:none}.escape-result-copy p{margin:.2rem 0}
-.escape-result-actions{display:flex;flex-wrap:wrap;gap:.8rem;margin:1rem 0}
+.escape-answer-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1rem}.escape-result-actions{display:flex;flex-wrap:wrap;gap:.8rem;margin:1rem 0}
 .report-preview{margin:1.3rem 0;border:2px solid #80183b;border-radius:10px;overflow:hidden;background:white}
-.report-preview-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 1rem;background:#fff0d0}.report-preview-head h4{margin:0}
+.report-preview-head{flex-wrap:wrap;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 1rem;background:#fff0d0}.report-preview-head h4{margin:0}
 .report-preview iframe{width:100%;height:800px;border:0;display:block}
 @media(max-width:700px){.escape-result-copy{position:static;background:#25203e}.report-preview iframe{height:65vh;min-height:400px}}
 .worked:not([open]) .hide,.worked[open] .reveal{display:none}.problem-col .diagram img{width:100%;height:auto}.lesson-nav{max-height:calc(100vh - 135px);overflow:auto}@media(max-width:700px){.lesson-nav{max-height:none}}</style></head>
@@ -235,14 +235,14 @@ function renderEscape(){
  const correct=s.results.filter(Boolean).length;
  if(s.index===total){
   const passed=correct>=goal;
-  root.innerHTML=`<section class="escape-game escape-result"><div class="escape-result-art"><img src="${passed?artwork.win:artwork.lose}" alt="${passed?'L’equip celebra que ha superat el repte':'L’equip es prepara per tornar-ho a intentar'}"><div class="escape-result-copy"><h3>${passed?'Ho has aconseguit!':'No ho has aconseguit'}</h3><p>${passed?win:'Torna a començar i continua practicant!'}</p><div class="escape-result-actions"><button class="button" id="escape-preview">Veure l’informe</button><button class="button" id="escape-pdf">Descarrega l’informe en PDF</button><button class="button" id="escape-restart">Torna a començar</button></div></div></div><div class="escape-progress" aria-label="Resultats">${cells}</div><p><strong>${correct} de 20 encerts (${correct*5}%)</strong>. ${passed?'Objectiu superat!':'Calen 16 encerts per superar el repte.'}</p><p>${escapeSafe(s.name)}, consulta o descarrega l’informe per enviar-lo al professor.</p><div id="escape-report-preview"></div></section>`;
+  root.innerHTML=`<section class="escape-game escape-result"><div class="escape-result-art"><img src="${passed?artwork.win:artwork.lose}" alt="${passed?'L’equip celebra que ha superat el repte':'L’equip es prepara per tornar-ho a intentar'}"><div class="escape-result-copy"><h3>${passed?'Ho has aconseguit!':'No ho has aconseguit'}</h3><p>${passed?win:'Torna a començar i continua practicant!'}</p><div class="escape-result-actions"><button class="button" id="escape-preview">Veure l’informe</button><button class="button" id="escape-pdf">Descarrega l’informe en PDF</button><button class="button" id="escape-restart">Torna a començar</button></div></div></div><div class="escape-progress" aria-label="Resultats" style="grid-template-columns:repeat(${total},minmax(0,1fr))">${cells}</div><p><strong>${correct} de ${total} encerts (${correct*100/total}%)</strong>. ${passed?'Objectiu superat!':`Calen ${goal} encerts per superar el repte.`}</p><p>${escapeSafe(s.name)}, consulta o descarrega l’informe per enviar-lo al professor.</p><div id="escape-report-preview"></div></section>`;
   playEscapeSound(passed?'win':'lose');
   document.getElementById('escape-preview').addEventListener('click',previewEscapePDF);
   document.getElementById('escape-pdf').addEventListener('click',downloadEscapePDF);
   document.getElementById('escape-restart').addEventListener('click',()=>{escapeState=null;root.innerHTML='';document.querySelector('.escape-entry').hidden=false;});return;
  }
  const {prompt,answer,options,hint1,hint2,figure}=escapeChallenge(s);
- root.innerHTML=`<section class="escape-game"><div class="escape-head"><div><h3>Prova ${s.index+1} de ${total}</h3><p>Encerts ${correct} · Errors ${s.results.length-correct}</p></div><strong>Objectiu ${goal} encerts</strong></div><div class="escape-progress" aria-label="Progrés" style="grid-template-columns:repeat(${total},minmax(0,1fr))">${cells}</div><div class="escape-challenge"${figure?'':' style="grid-template-columns:1fr"'}>${figure}<div><h4>${prompt}</h4><form id="escape-answer"><fieldset><legend>Tria una resposta</legend>${options.map((v,i)=>`<label class="escape-option"><input type="radio" name="choice" value="${i}" required> ${v}</label>`).join('')}</fieldset><button class="button" type="submit">Comprova</button> <button class="button escape-hint" id="escape-hint" type="button" ${s.hints>=2?'disabled':''}>Mostra una ajuda (${s.hints}/2)</button></form><div class="escape-hints">${s.hints>=1?'<p><strong>Ajuda 1.</strong> '+hint1+'</p>':''}${s.hints>=2?'<p><strong>Ajuda 2.</strong> '+hint2+'</p>':''}</div><p id="escape-feedback" aria-live="polite"></p></div></div></section>`;
+ root.innerHTML=`<section class="escape-game"><div class="escape-head"><div><h3>Prova ${s.index+1} de ${total}</h3><p>Encerts ${correct} · Errors ${s.results.length-correct}</p></div><strong>Objectiu ${goal} encerts</strong></div><div class="escape-progress" aria-label="Progrés" style="grid-template-columns:repeat(${total},minmax(0,1fr))">${cells}</div><div class="escape-challenge"${figure?'':' style="grid-template-columns:1fr"'}>${figure}<div><h4>${prompt}</h4><form id="escape-answer"><fieldset><legend>Tria una resposta</legend>${options.map((v,i)=>`<label class="escape-option"><input type="radio" name="choice" value="${i}" required> ${v}</label>`).join('')}</fieldset><div class="escape-answer-actions"><button class="button" type="submit">Comprova</button><button class="button escape-hint" id="escape-hint" type="button" ${s.hints>=2?'disabled':''}>Mostra una ajuda (${s.hints}/2)</button></div></form><div class="escape-hints">${s.hints>=1?'<p><strong>Ajuda 1.</strong> '+hint1+'</p>':''}${s.hints>=2?'<p><strong>Ajuda 2.</strong> '+hint2+'</p>':''}</div><p id="escape-feedback" aria-live="polite"></p></div></div></section>`;
  document.getElementById('escape-hint').addEventListener('click',()=>{s.hints=Math.min(2,s.hints+1);renderEscape();});
  document.getElementById('escape-answer').addEventListener('submit',event=>{
   event.preventDefault();const choice=event.currentTarget.elements.choice.value;if(choice==='')return;
@@ -365,17 +365,19 @@ function makeEscapePDF(){
  pdf+=`xref\n0 ${objects.length+1}\n0000000000 65535 f \n`+offsets.slice(1).map(offset=>String(offset).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objects.length+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
  return new Blob([pdf],{type:'application/pdf'});
 }
+function escapePDFName(state){
+ if(state.mode==='angles')return 'informe_escape_angles.pdf';
+ const name=state.name.replace(/[<>:"/\\|?*\x00-\x1f]/g,' ').replace(/\s+/g,' ').trim();
+ const date=new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date()).replaceAll('/','-');
+ return `${name||'Alumne'} raons ${date}.pdf`;
+}
 function downloadEscapePDF(){
  const url=URL.createObjectURL(makeEscapePDF()),link=document.createElement('a');
  link.href=url;
- if(escapeState.mode==='triangles'){
-  const name=escapeState.name.replace(/[<>:"/\\|?*\x00-\x1f]/g,' ').replace(/\s+/g,' ').trim();
-  const date=new Date().toLocaleDateString('ca-ES',{day:'2-digit',month:'2-digit',year:'numeric'}).replaceAll('/','-');
-  link.download=`${name||'Alumne'} raons ${date}.pdf`;
- }else{
-  link.download='informe_escape_angles.pdf';
- }
+ link.download=escapePDFName(escapeState);
+ document.body.appendChild(link);
  link.click();
+ link.remove();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 let escapePreviewUrl=null;
@@ -383,7 +385,8 @@ function previewEscapePDF(){
  const preview=document.getElementById('escape-report-preview');
  if(escapePreviewUrl)URL.revokeObjectURL(escapePreviewUrl);
  escapePreviewUrl=URL.createObjectURL(makeEscapePDF());
- preview.innerHTML='<section class="report-preview"><div class="report-preview-head"><h4>Vista prèvia de l’informe</h4><button type="button" class="button" id="close-escape-preview">Tanca</button></div><iframe title="Vista prèvia de l’informe en PDF" src="'+escapePreviewUrl+'"></iframe></section>';
+ preview.innerHTML='<section class="report-preview"><div class="report-preview-head"><h4>Vista prèvia de l’informe</h4><button type="button" class="button" id="download-escape-preview">Descarrega el PDF</button><button type="button" class="button" id="close-escape-preview">Tanca</button></div><iframe title="Vista prèvia de l’informe en PDF" src="'+escapePreviewUrl+'#toolbar=0"></iframe></section>';
+ document.getElementById('download-escape-preview').addEventListener('click',downloadEscapePDF);
  document.getElementById('close-escape-preview').addEventListener('click',()=>{preview.innerHTML='';URL.revokeObjectURL(escapePreviewUrl);escapePreviewUrl=null;});
  preview.scrollIntoView({behavior:'smooth',block:'start'});
 }
