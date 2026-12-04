@@ -367,7 +367,16 @@ function makeEscapePDF(){
 }
 function downloadEscapePDF(){
  const url=URL.createObjectURL(makeEscapePDF()),link=document.createElement('a');
- link.href=url;link.download=`informe_escape_${escapeState.mode}.pdf`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ link.href=url;
+ if(escapeState.mode==='triangles'){
+  const name=escapeState.name.replace(/[<>:"/\\|?*\x00-\x1f]/g,' ').replace(/\s+/g,' ').trim();
+  const date=new Date().toLocaleDateString('ca-ES',{day:'2-digit',month:'2-digit',year:'numeric'}).replaceAll('/','-');
+  link.download=`${name||'Alumne'} raons ${date}.pdf`;
+ }else{
+  link.download='informe_escape_angles.pdf';
+ }
+ link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 let escapePreviewUrl=null;
 function previewEscapePDF(){
